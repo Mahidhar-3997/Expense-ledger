@@ -20,10 +20,73 @@
 </nav>
 
 <div class="dashboard-container">
-    <div class="glass-card" style="max-width: 100%;">
-        <span class="brand-badge">Phase 1 Complete</span>
-        <h2>Welcome, ${sessionScope.loggedInUser.name}</h2>
-        <p class="subtitle">Logged in as ${sessionScope.loggedInUser.email}. Ready to build Groups and Expense Splitting.</p>
+    <!-- Status Alerts -->
+    <c:if test="${param.msg == 'group_created'}">
+        <div class="alert alert-success">New group created!</div>
+    </c:if>
+    <c:if test="${param.msg == 'member_added'}">
+        <div class="alert alert-success">Member added to group!</div>
+    </c:if>
+    <c:if test="${param.error == 'user_not_found'}">
+        <div class="alert alert-error">No registered user found with that email. Ask them to register first!</div>
+    </c:if>
+    <c:if test="${param.error == 'already_member'}">
+        <div class="alert alert-error">That user is already in this group.</div>
+    </c:if>
+
+    <div class="grid-layout">
+        <!-- Left Column: Create Group Form -->
+        <div class="glass-card" style="max-width: 100%;">
+            <span class="brand-badge">New Group</span>
+            <h2>Create Group</h2>
+            <p class="subtitle">Start a shared ledger for trips, rent, or outings.</p>
+
+            <form action="${pageContext.request.contextPath}/create-group" method="post">
+                <div class="form-group">
+                    <label>Group Name</label>
+                    <input type="text" name="name" placeholder="e.g., Goa Trip, Flat 302" required>
+                </div>
+                <div class="form-group">
+                    <label>Description (Optional)</label>
+                    <input type="text" name="description" placeholder="Weekend expenses">
+                </div>
+                <button type="submit" class="btn-primary">Create Group</button>
+            </form>
+        </div>
+
+        <!-- Right Column: Active Groups -->
+        <div>
+            <h2 style="margin-bottom: 16px;">Your Groups</h2>
+            <c:choose>
+                <c:when test="${empty groups}">
+                    <div class="glass-card" style="max-width: 100%;">
+                        <p class="subtitle" style="margin-bottom: 0;">You haven't joined or created any groups yet. Create your first group on the left!</p>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <div class="groups-grid">
+                        <c:forEach var="g" items="${groups}">
+                            <div class="group-card">
+                                <div class="group-title">${g.name}</div>
+                                <div class="group-desc">${empty g.description ? 'Shared expense group' : g.description}</div>
+
+                                <div class="member-pills">
+                                    <c:forEach var="m" items="${g.members}">
+                                        <span class="pill">${m.name}</span>
+                                    </c:forEach>
+                                </div>
+
+                                <form class="inline-form" action="${pageContext.request.contextPath}/add-member" method="post">
+                                    <input type="hidden" name="groupId" value="${g.id}">
+                                    <input type="email" name="memberEmail" placeholder="Friend's registered email" required>
+                                    <button type="submit" class="btn-sm">+ Add</button>
+                                </form>
+                            </div>
+                        </c:forEach>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+        </div>
     </div>
 </div>
 </body>
