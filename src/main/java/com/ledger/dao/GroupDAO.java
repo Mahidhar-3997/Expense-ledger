@@ -63,4 +63,22 @@ public class GroupDAO {
             return false;
         }
     }
+ // 5. Delete an entire group (cascades to expenses, splits, and group_members join rows)
+    public boolean deleteGroup(Long groupId) {
+        Transaction tx = null;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            tx = session.beginTransaction();
+            ExpenseGroup group = session.get(ExpenseGroup.class, groupId);
+            if (group != null) {
+                session.remove(group);
+                tx.commit();
+                return true;
+            }
+            return false;
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

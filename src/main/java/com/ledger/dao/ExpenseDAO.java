@@ -35,4 +35,22 @@ public class ExpenseDAO {
             return query.list();
         }
     }
+ // 3. Delete a single expense (cascades automatically to its ExpenseSplit rows)
+    public boolean deleteExpense(Long expenseId) {
+        Transaction tx = null;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            tx = session.beginTransaction();
+            Expense expense = session.get(Expense.class, expenseId);
+            if (expense != null) {
+                session.remove(expense);
+                tx.commit();
+                return true;
+            }
+            return false;
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

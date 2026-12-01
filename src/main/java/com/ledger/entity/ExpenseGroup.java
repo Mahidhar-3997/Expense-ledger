@@ -29,6 +29,8 @@ public class ExpenseGroup {
         inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private Set<User> members = new HashSet<>();
+    @OneToMany(mappedBy = "group", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<Expense> expenses = new java.util.ArrayList<>();
 
     public ExpenseGroup() {
     }

@@ -14,12 +14,14 @@ import com.ledger.dao.GroupDAO;
 import com.ledger.entity.Expense;
 import com.ledger.entity.ExpenseGroup;
 import com.ledger.entity.User;
+import com.ledger.service.BalanceService;
 
 @WebServlet("/group")
 public class GroupDetailsServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private final GroupDAO groupDAO = new GroupDAO();
     private final ExpenseDAO expenseDAO = new ExpenseDAO();
+    private final BalanceService balanceService = new BalanceService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -55,8 +57,11 @@ public class GroupDetailsServlet extends HttpServlet {
         }
 
         List<Expense> expenses = expenseDAO.getExpensesByGroupId(groupId);
+        List<BalanceService.Debt> debts = balanceService.calculateSimplifiedDebts(group, expenses);
+
         request.setAttribute("group", group);
         request.setAttribute("expenses", expenses);
+        request.setAttribute("debts", debts);
         request.getRequestDispatcher("/group-details.jsp").forward(request, response);
     }
 }

@@ -63,6 +63,12 @@ public class AddExpenseServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/dashboard");
             return;
         }
+        boolean isMember = group.getMembers().stream()
+                .anyMatch(m -> m.getId().equals(loggedInUser.getId()));
+        if (!isMember) {
+            response.sendRedirect(request.getContextPath() + "/dashboard");
+            return;
+        }
 
         List<User> members = new ArrayList<>(group.getMembers());
         User paidByUser = members.stream()

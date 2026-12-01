@@ -27,6 +27,9 @@
     <c:if test="${param.msg == 'member_added'}">
         <div class="alert alert-success">Member added to group!</div>
     </c:if>
+    <c:if test="${param.msg == 'group_deleted'}">
+        <div class="alert alert-success">Group deleted successfully.</div>
+    </c:if>
     <c:if test="${param.error == 'user_not_found'}">
         <div class="alert alert-error">No registered user found with that email. Ask them to register first!</div>
     </c:if>
