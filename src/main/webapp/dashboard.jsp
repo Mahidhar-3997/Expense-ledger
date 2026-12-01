@@ -75,7 +75,11 @@
                                         <span class="pill">${m.name}</span>
                                     </c:forEach>
                                 </div>
-
+								<div style="margin-bottom: 14px;">
+								    <a href="${pageContext.request.contextPath}/group?id=${g.id}" class="btn-sm" style="display: inline-block; text-decoration: none;">
+								        Open Ledger &rarr;
+								    </a>
+								</div>
                                 <form class="inline-form" action="${pageContext.request.contextPath}/add-member" method="post">
                                     <input type="hidden" name="groupId" value="${g.id}">
                                     <input type="email" name="memberEmail" placeholder="Friend's registered email" required>

@@ -258,5 +258,50 @@ h2 {
     font-size: 13px;
     cursor: pointer;
 }
-
 .btn-sm:hover { background: var(--accent-hover); }
+
+/* Phase 3: Group Ledger & Expense Items */
+.form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--text-main);
+    font-size: 15px;
+}
+
+.expense-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.expense-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.expense-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.expense-meta { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+.expense-amount { font-size: 20px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+
+.split-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.split-tag {
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--text-main);
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 6px;
+}
