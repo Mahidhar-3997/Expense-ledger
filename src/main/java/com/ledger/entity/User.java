@@ -16,8 +16,14 @@ public class User {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String password;
+    
+    @Column(name = "auth_provider", nullable = false)
+    private String authProvider = "LOCAL";
+
+    @Column(name = "google_id", unique = true)
+    private String googleId;
 
     // 1. Mandatory No-Arg Constructor (Hibernate uses reflection to instantiate objects)
     public User() {
@@ -29,8 +35,30 @@ public class User {
         this.email = email;
         this.password = password;
     }
+    public User(String name, String email, String googleId, String authProvider) {
+        this.name = name;
+        this.email = email;
+        this.googleId = googleId;
+        this.authProvider = authProvider;
+    }
 
-    // 3. Getters and Setters (Generate in Eclipse: Right-click > Source > Generate Getters and Setters)
+    public String getGoogleId() {
+		return googleId;
+	}
+
+	public void setGoogleId(String googleId) {
+		this.googleId = googleId;
+	}
+
+	public String getAuthProvider() {
+		return authProvider;
+	}
+
+	public void setAuthProvider(String authProvider) {
+		this.authProvider = authProvider;
+	}
+
+	// 3. Getters and Setters (Generate in Eclipse: Right-click > Source > Generate Getters and Setters)
     public Long getId() {
         return id;
     }

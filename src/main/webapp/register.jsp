@@ -1,4 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="com.ledger.util.OAuthConfig" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html>
@@ -6,6 +7,7 @@
     <meta charset="UTF-8">
     <title>Register | Expense Ledger</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="auth-wrapper">
@@ -36,6 +38,27 @@
             </div>
             <button type="submit" class="btn-primary">Create Account</button>
         </form>
+        <div class="oauth-divider"><span>OR</span></div>
+
+		<div id="g_id_onload"
+		     data-client_id="<%= OAuthConfig.getGoogleClientId() %>"
+		     data-context="signup"
+		     data-ux_mode="popup"
+		     data-login_uri="http://localhost:8081${pageContext.request.contextPath}/google-auth"
+		     data-auto_prompt="false">
+		</div>
+		
+		<div class="google-btn-wrapper">
+		    <div class="g_id_signin"
+		         data-type="standard"
+		         data-shape="rectangular"
+		         data-theme="filled_black"
+		         data-text="signup_with"
+		         data-size="large"
+		         data-logo_alignment="left"
+		         data-width="358">
+		    </div>
+		</div>
 
         <div class="footer-link">
             Already have an account? <a href="${pageContext.request.contextPath}/login">Log in</a>
