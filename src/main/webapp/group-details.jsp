@@ -9,10 +9,12 @@
     <meta charset="UTF-8">
     <title>${group.name} | Expense Ledger</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="${pageContext.request.contextPath}/js/motion.js"></script>
 </head>
 <body>
 <nav class="navbar">
-    <div class="nav-logo">ExpenseLedger</div>
+    <a href="${pageContext.request.contextPath}/" class="nav-logo">Expense<span>Ledger</span></a>
     <div class="nav-right">
         <a href="${pageContext.request.contextPath}/dashboard" class="btn-logout">&larr; All Groups</a>
         <span>Hi, <strong>${sessionScope.loggedInUser.name}</strong></span>
@@ -164,5 +166,19 @@
         </div>
     </div>
 </div>
+<footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-left">
+                <span class="footer-logo">Expense<span>Ledger</span></span>
+                <span class="footer-sep">&bull;</span>
+                <span>&copy; 2026 ExpenseLedger. All rights reserved.</span>
+            </div>
+            <div class="footer-links">
+                <a href="${pageContext.request.contextPath}/">Home</a>
+                <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
+                <a href="https://mail.google.com/mail/?view=cm&to=maddasanimahidhar@gmail.com&su=ExpenseLedger%20Support" target="_blank" rel="noopener">Support</a>
+            </div>
+        </div>
+    </footer>
 </body>
 </html>

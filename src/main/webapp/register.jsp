@@ -8,9 +8,17 @@
     <title>Register | Expense Ledger</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="${pageContext.request.contextPath}/js/motion.js"></script>
 </head>
-<body>
-
+<body class="auth-page">
+<nav class="navbar">
+    <a href="${pageContext.request.contextPath}/" class="nav-logo">Expense<span>Ledger</span></a>
+    <div class="nav-right">
+        <a href="${pageContext.request.contextPath}/login" class="btn-logout">Sign In</a>
+        <a href="${pageContext.request.contextPath}/register" class="btn-sm" style="text-decoration: none;">Get Started</a>
+    </div>
+</nav>
 <div class="auth-wrapper">
     <div class="glass-card">
         <span class="brand-badge">Expense Ledger</span>
