@@ -128,12 +128,15 @@ h2 {
     padding: 12px 14px;
     border-radius: 10px;
     font-size: 14px;
+    line-height: 1.5;
     margin-bottom: 18px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .alert-error { background: var(--danger-bg); color: var(--danger-text); border: 1px solid rgba(239, 68, 68, 0.3); }
 .alert-success { background: var(--success-bg); color: var(--success-text); border: 1px solid rgba(16, 185, 129, 0.3); }
-
 .footer-link {
     text-align: center;
     margin-top: 20px;
@@ -150,6 +153,7 @@ h2 {
 .footer-link a:hover { text-decoration: underline; }
 
 /* Navbar & Dashboard */
+/* Navbar & Dashboard */
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -160,8 +164,22 @@ h2 {
     border-bottom: 1px solid var(--border-color);
 }
 
-.nav-logo { font-size: 20px; font-weight: 700; color: var(--accent); }
-.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-logo { font-size: 20px; font-weight: 700; color: var(--accent); text-decoration: none; }
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.nav-right span {
+    max-width: 240px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .btn-logout {
     padding: 8px 16px;
     border-radius: 8px;
@@ -171,8 +189,10 @@ h2 {
     text-decoration: none;
     font-size: 14px;
     cursor: pointer;
-    transition: background 0.2s;
+    flex-shrink: 0;
+    transition: background 0.2s, border-color 0.2s;
 }
+
 .btn-logout:hover {
     background: rgba(239, 68, 68, 0.2);
     border-color: #ef4444;
@@ -397,4 +417,30 @@ h2 {
     display: flex;
     justify-content: center;
     width: 100%;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 600px) {
+    .navbar {
+        padding: 14px 16px;
+    }
+
+    .nav-right span {
+        max-width: 130px;
+        font-size: 13px;
+    }
+
+    .dashboard-container {
+        margin: 20px auto;
+        padding: 0 16px;
+    }
+
+    .hero-title {
+        font-size: 30px;
+    }
+
+    .expense-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }
