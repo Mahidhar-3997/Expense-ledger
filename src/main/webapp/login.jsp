@@ -6,6 +6,9 @@
 <head>
     <meta charset="UTF-8">
     <title>Login | Expense Ledger</title>
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('el-theme') || 'dark');
+    </script>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -17,6 +20,9 @@
     <div class="nav-right">
         <a href="${pageContext.request.contextPath}/login" class="btn-logout">Sign In</a>
         <a href="${pageContext.request.contextPath}/register" class="btn-sm" style="text-decoration: none;">Get Started</a>
+        <button type="button" id="themeToggleBtn" class="theme-dial-btn" title="Switch Theme" aria-label="Switch Theme">
+		    <span class="eclipse-core"></span>
+		</button>
     </div>
 </nav>
 <div class="auth-wrapper">

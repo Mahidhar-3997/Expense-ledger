@@ -58,3 +58,57 @@ document.addEventListener("DOMContentLoaded", () => {
         }, { passive: true });
     }
 });
+
+// Apply saved theme immediately on load
+(function () {
+    const saved = localStorage.getItem('el-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('themeToggleBtn');
+    if (!btn) return;
+
+    btn.addEventListener('click', (e) => {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+
+        const applyTheme = () => {
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('el-theme', next);
+        };
+
+        // Fallback if browser doesn't support View Transitions API
+        if (!document.startViewTransition) {
+            applyTheme();
+            return;
+        }
+
+        const x = e.clientX;
+        const y = e.clientY;
+        const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+        );
+
+        const transition = document.startViewTransition(() => {
+            applyTheme();
+        });
+
+        transition.ready.then(() => {
+            document.documentElement.animate(
+                {
+                    clipPath: [
+                        `circle(0px at ${x}px ${y}px)`,
+                        `circle(${endRadius}px at ${x}px ${y}px)`
+                    ]
+                },
+                {
+                    duration: 520,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    pseudoElement: '::view-transition-new(root)'
+                }
+            );
+        });
+    });
+});
