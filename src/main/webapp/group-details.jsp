@@ -5,6 +5,24 @@
 <c:if test="${empty sessionScope.loggedInUser}">
     <c:redirect url="/login"/>
 </c:if>
+<c:if test="${param.msg == 'expense_added'}">
+        <div class="toast">Expense added and split across selected shares.</div>
+    </c:if>
+    <c:if test="${param.msg == 'settled'}">
+        <div class="toast">Payment recorded and balance settled.</div>
+    </c:if>
+    <c:if test="${param.msg == 'expense_deleted'}">
+        <div class="toast">Expense removed from ledger.</div>
+    </c:if>
+    <c:if test="${param.error == 'split_mismatch'}">
+        <div class="toast toast-error">Exact member amounts must equal the total bill amount.</div>
+    </c:if>
+    <c:if test="${param.error == 'percent_mismatch'}">
+        <div class="toast toast-error">Member percentages must add up to exactly 100%.</div>
+    </c:if>
+    <c:if test="${not empty param.error and param.error != 'split_mismatch' and param.error != 'percent_mismatch'}">
+        <div class="toast toast-error">Please enter a valid title and positive amount.</div>
+    </c:if>
 <!DOCTYPE html>
 <html>
 <head>
@@ -140,13 +158,15 @@
 
     <div class="grid-layout">
         <!-- Left Column: Log New Expense -->
+
         <div class="glass-card" style="max-width: 100%; padding: 28px;">
             <span class="brand-badge">Split Bill</span>
             <h2>Add Expense</h2>
-            <p class="subtitle">Split equally across all ${memberCount} members.</p>
+            <p class="subtitle" id="splitSubtitle">Split equally across all ${memberCount} members.</p>
 
-            <form action="${pageContext.request.contextPath}/add-expense" method="post">
+            <form action="${pageContext.request.contextPath}/add-expense" method="post" id="addExpenseForm">
                 <input type="hidden" name="groupId" value="${group.id}">
+                <input type="hidden" name="splitType" id="splitTypeInput" value="EQUAL">
 
                 <div class="form-group">
                     <label>Description</label>
@@ -155,7 +175,7 @@
 
                 <div class="form-group">
                     <label>Amount (&#8377;)</label>
-                    <input type="number" name="amount" step="0.01" min="0.01" placeholder="0.00" required>
+                    <input type="number" name="amount" id="expenseTotalInput" step="0.01" min="0.01" placeholder="0.00" required>
                 </div>
 
                 <div class="form-group">
@@ -169,7 +189,50 @@
                     </select>
                 </div>
 
-                <button type="submit" class="btn-primary" style="width: 100%; text-align: center;">Save &amp; Split Expense</button>
+                <!-- Split Mode Selector -->
+                <div class="form-group">
+                    <label>Split Mode</label>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                        <button type="button" class="split-mode-btn btn-sm" data-mode="EQUAL" onclick="setSplitMode('EQUAL')">Equal (=)</button>
+                        <button type="button" class="split-mode-btn btn-logout" data-mode="EXACT" onclick="setSplitMode('EXACT')">Exact (&#8377;)</button>
+                        <button type="button" class="split-mode-btn btn-logout" data-mode="PERCENT" onclick="setSplitMode('PERCENT')">Percent (%)</button>
+                    </div>
+                </div>
+
+                <!-- Exact Amount Inputs -->
+                <div id="exactSplitBox" style="display: none; margin-bottom: 16px; padding: 14px; border-radius: 12px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.02);">
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 10px;">
+                        <span style="color: var(--text-muted);">Enter exact share per member</span>
+                        <span id="exactRemainingBadge" style="font-weight: 700; color: var(--accent);">Left: &#8377;0.00</span>
+                    </div>
+                    <c:forEach var="m" items="${group.members}">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
+                            <span style="font-size: 13px;">${m.name}</span>
+                            <input type="number" name="exact_${m.id}" class="exact-input" step="0.01" min="0" placeholder="0.00"
+                                   style="width: 115px; padding: 7px 10px; text-align: right;" oninput="recalcSplitStatus()">
+                        </div>
+                    </c:forEach>
+                </div>
+
+                <!-- Percentage Inputs -->
+                <div id="percentSplitBox" style="display: none; margin-bottom: 16px; padding: 14px; border-radius: 12px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.02);">
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 10px;">
+                        <span style="color: var(--text-muted);">Enter percentage (must total 100%)</span>
+                        <span id="percentRemainingBadge" style="font-weight: 700; color: var(--accent);">Left: 100.00%</span>
+                    </div>
+                    <c:forEach var="m" items="${group.members}">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
+                            <span style="font-size: 13px;">${m.name}</span>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <input type="number" name="percent_${m.id}" class="percent-input" step="0.01" min="0" max="100" placeholder="0"
+                                       style="width: 95px; padding: 7px 10px; text-align: right;" oninput="recalcSplitStatus()">
+                                <span style="font-size: 12px; color: var(--text-muted);">%</span>
+                            </div>
+                        </div>
+                    </c:forEach>
+                </div>
+
+                <button type="submit" id="saveExpenseBtn" class="btn-primary" style="width: 100%; text-align: center;">Save &amp; Split Expense</button>
             </form>
         </div>
 
@@ -277,6 +340,55 @@
             setTimeout(() => t.remove(), 400);
         });
     }, 3500);
+</script>
+<script>
+    function setSplitMode(mode) {
+        document.getElementById('splitTypeInput').value = mode;
+        document.getElementById('exactSplitBox').style.display = (mode === 'EXACT') ? 'block' : 'none';
+        document.getElementById('percentSplitBox').style.display = (mode === 'PERCENT') ? 'block' : 'none';
+
+        const sub = document.getElementById('splitSubtitle');
+        if (mode === 'EXACT') sub.textContent = 'Assign exact rupee amounts to each member.';
+        else if (mode === 'PERCENT') sub.textContent = 'Split by custom percentage shares totaling 100%.';
+        else sub.textContent = 'Split equally across all ${memberCount} members.';
+
+        document.querySelectorAll('.split-mode-btn').forEach(btn => {
+            if (btn.dataset.mode === mode) {
+                btn.classList.remove('btn-logout');
+                btn.classList.add('btn-sm');
+            } else {
+                btn.classList.remove('btn-sm');
+                btn.classList.add('btn-logout');
+            }
+        });
+        recalcSplitStatus();
+    }
+
+    function recalcSplitStatus() {
+        const mode = document.getElementById('splitTypeInput').value;
+        const total = parseFloat(document.getElementById('expenseTotalInput').value) || 0;
+
+        if (mode === 'EXACT') {
+            let sum = 0;
+            document.querySelectorAll('.exact-input').forEach(inp => sum += (parseFloat(inp.value) || 0));
+            const diff = +(total - sum).toFixed(2);
+            const badge = document.getElementById('exactRemainingBadge');
+            if (total <= 0) {
+                badge.textContent = 'Enter bill amount first';
+                badge.style.color = 'var(--text-muted)';
+            } else {
+                badge.textContent = diff === 0 ? 'Matched ✓' : (diff > 0 ? 'Left: ₹' + diff.toFixed(2) : 'Over by: ₹' + Math.abs(diff).toFixed(2));
+                badge.style.color = diff === 0 ? '#22c55e' : 'var(--accent)';
+            }
+        } else if (mode === 'PERCENT') {
+            let sum = 0;
+            document.querySelectorAll('.percent-input').forEach(inp => sum += (parseFloat(inp.value) || 0));
+            const diff = +(100 - sum).toFixed(2);
+            const badge = document.getElementById('percentRemainingBadge');
+            badge.textContent = diff === 0 ? 'Matched (100%) ✓' : (diff > 0 ? 'Left: ' + diff.toFixed(2) + '%' : 'Over by: ' + Math.abs(diff).toFixed(2) + '%');
+            badge.style.color = diff === 0 ? '#22c55e' : 'var(--accent)';
+        }
+    }
 </script>
 </body>
 </html>
