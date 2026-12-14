@@ -58,10 +58,13 @@ public class GroupDetailsServlet extends HttpServlet {
 
         List<Expense> expenses = expenseDAO.getExpensesByGroupId(groupId);
         List<BalanceService.Debt> debts = balanceService.calculateSimplifiedDebts(group, expenses);
+        int rawObligations = balanceService.countRawObligations(expenses);
+        int savedTransfers = Math.max(0, rawObligations - debts.size());
 
         request.setAttribute("group", group);
         request.setAttribute("expenses", expenses);
         request.setAttribute("debts", debts);
+        request.setAttribute("savedTransfers", savedTransfers);
         request.getRequestDispatcher("/group-details.jsp").forward(request, response);
     }
 }

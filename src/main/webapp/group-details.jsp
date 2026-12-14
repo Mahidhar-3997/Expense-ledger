@@ -25,8 +25,8 @@
         <a href="${pageContext.request.contextPath}/dashboard" class="btn-logout">&larr; All Groups</a>
         <a href="${pageContext.request.contextPath}/logout" class="btn-logout">Logout</a>
         <button type="button" id="themeToggleBtn" class="theme-dial-btn" title="Switch Theme" aria-label="Switch Theme">
-		    <span class="eclipse-core"></span>
-		</button>
+            <span class="eclipse-core"></span>
+        </button>
     </div>
 </nav>
 
@@ -85,8 +85,17 @@
 
     <!-- Who Owes Whom / Settle Up Card -->
     <div class="glass-card" style="max-width: 100%; margin-bottom: 28px; padding: 26px 28px;">
-        <span class="brand-badge">Net Balances</span>
-        <h2>Who Owes Whom</h2>
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 6px;">
+            <div>
+                <span class="brand-badge">Net Balances</span>
+                <h2 style="margin-bottom: 0;">Who Owes Whom</h2>
+            </div>
+            <c:if test="${savedTransfers > 0}">
+                <span class="expense-cat-tag" style="padding: 5px 12px; font-size: 11px;">
+                    Simplified &bull; Saved ${savedTransfers} ${savedTransfers == 1 ? 'payment' : 'payments'}
+                </span>
+            </c:if>
+        </div>
         <c:choose>
             <c:when test="${empty debts}">
                 <div class="settled-banner">
