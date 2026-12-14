@@ -59,12 +59,7 @@ public class BalanceService {
         return rawCount;
     }
 
-    /**
-     * Computes minimum-transfer settlement plan using:
-     * 1. Net ledger aggregation per member
-     * 2. Exact-amount pairing pass (eliminates 2-step chains immediately)
-     * 3. Max-Heap PriorityQueue greedy matching (largest debtor -> largest creditor)
-     */
+ 
     public List<Debt> calculateSimplifiedDebts(ExpenseGroup group, List<Expense> expenses) {
         Map<Long, BigDecimal> netMap = new HashMap<>();
         Map<Long, User> userMap = new HashMap<>();
@@ -149,5 +144,104 @@ public class BalanceService {
         }
 
         return simplifiedDebts;
+    }
+    public static class CategoryStat {
+        private final String category;
+        private final BigDecimal amount;
+        private final int percentage;
+
+        public CategoryStat(String category, BigDecimal amount, int percentage) {
+            this.category = category;
+            this.amount = amount;
+            this.percentage = percentage;
+        }
+
+        public String getCategory() { return category; }
+        public BigDecimal getAmount() { return amount; }
+        public int getPercentage() { return percentage; }
+    }
+
+    public static class MemberSpendStat {
+        private final User user;
+        private final BigDecimal totalPaid;
+        private final int percentage;
+
+        public MemberSpendStat(User user, BigDecimal totalPaid, int percentage) {
+            this.user = user;
+            this.totalPaid = totalPaid;
+            this.percentage = percentage;
+        }
+
+        public User getUser() { return user; }
+        public BigDecimal getTotalPaid() { return totalPaid; }
+        public int getPercentage() { return percentage; }
+    }
+
+    public List<CategoryStat> calculateCategoryBreakdown(List<Expense> expenses) {
+        Map<String, BigDecimal> catTotals = new LinkedHashMap<>();
+        catTotals.put("Food", BigDecimal.ZERO);
+        catTotals.put("Stay", BigDecimal.ZERO);
+        catTotals.put("Travel", BigDecimal.ZERO);
+        catTotals.put("Bill", BigDecimal.ZERO);
+
+        BigDecimal grandTotal = BigDecimal.ZERO;
+        if (expenses != null) {
+            for (Expense exp : expenses) {
+                String t = exp.getTitle() == null ? "" : exp.getTitle().toLowerCase();
+                String cat = "Bill";
+                if (t.contains("hotel") || t.contains("stay") || t.contains("rent")) {
+                    cat = "Stay";
+                } else if (t.contains("dinner") || t.contains("lunch") || t.contains("food") || t.contains("coffee")) {
+                    cat = "Food";
+                } else if (t.contains("cab") || t.contains("uber") || t.contains("flight") || t.contains("train") || t.contains("bus") || t.contains("fuel")) {
+                    cat = "Travel";
+                }
+                catTotals.put(cat, catTotals.get(cat).add(exp.getAmount()));
+                grandTotal = grandTotal.add(exp.getAmount());
+            }
+        }
+
+        List<CategoryStat> stats = new ArrayList<>();
+        for (Map.Entry<String, BigDecimal> entry : catTotals.entrySet()) {
+            int pct = 0;
+            if (grandTotal.compareTo(BigDecimal.ZERO) > 0) {
+                pct = entry.getValue()
+                        .multiply(BigDecimal.valueOf(100))
+                        .divide(grandTotal, 0, RoundingMode.HALF_UP)
+                        .intValue();
+            }
+            stats.add(new CategoryStat(entry.getKey(), entry.getValue(), pct));
+        }
+        return stats;
+    }
+
+    public List<MemberSpendStat> calculateMemberContributions(ExpenseGroup group, List<Expense> expenses) {
+        Map<Long, BigDecimal> paidMap = new LinkedHashMap<>();
+        for (User m : group.getMembers()) {
+            paidMap.put(m.getId(), BigDecimal.ZERO);
+        }
+
+        BigDecimal grandTotal = BigDecimal.ZERO;
+        if (expenses != null) {
+            for (Expense exp : expenses) {
+                Long pid = exp.getPaidBy().getId();
+                paidMap.put(pid, paidMap.getOrDefault(pid, BigDecimal.ZERO).add(exp.getAmount()));
+                grandTotal = grandTotal.add(exp.getAmount());
+            }
+        }
+
+        List<MemberSpendStat> list = new ArrayList<>();
+        for (User m : group.getMembers()) {
+            BigDecimal paid = paidMap.getOrDefault(m.getId(), BigDecimal.ZERO);
+            int pct = 0;
+            if (grandTotal.compareTo(BigDecimal.ZERO) > 0) {
+                pct = paid.multiply(BigDecimal.valueOf(100))
+                        .divide(grandTotal, 0, RoundingMode.HALF_UP)
+                        .intValue();
+            }
+            list.add(new MemberSpendStat(m, paid, pct));
+        }
+        list.sort((a, b) -> b.getTotalPaid().compareTo(a.getTotalPaid()));
+        return list;
     }
 }

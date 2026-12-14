@@ -60,11 +60,15 @@ public class GroupDetailsServlet extends HttpServlet {
         List<BalanceService.Debt> debts = balanceService.calculateSimplifiedDebts(group, expenses);
         int rawObligations = balanceService.countRawObligations(expenses);
         int savedTransfers = Math.max(0, rawObligations - debts.size());
-
+        List<BalanceService.CategoryStat> categoryStats = balanceService.calculateCategoryBreakdown(expenses);
+        List<BalanceService.MemberSpendStat> memberStats = balanceService.calculateMemberContributions(group, expenses);
+        
         request.setAttribute("group", group);
         request.setAttribute("expenses", expenses);
         request.setAttribute("debts", debts);
         request.setAttribute("savedTransfers", savedTransfers);
+        request.setAttribute("categoryStats", categoryStats);
+        request.setAttribute("memberStats", memberStats);
         request.getRequestDispatcher("/group-details.jsp").forward(request, response);
     }
 }

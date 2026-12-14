@@ -155,6 +155,55 @@
             </c:otherwise>
         </c:choose>
     </div>
+    <!-- Spending Analytics Strip (Category Breakdown + Member Contributions) -->
+    <c:if test="${not empty expenses}">
+        <div class="grid-layout" style="margin-bottom: 28px;">
+            <!-- Left: Spend by Category -->
+            <div class="glass-card" style="max-width: 100%; padding: 24px 26px;">
+                <span class="brand-badge">Analytics</span>
+                <h2 style="margin-bottom: 16px;">Spend by Category</h2>
+
+                <c:forEach var="cat" items="${categoryStats}">
+                    <div style="margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px;">
+                            <span style="font-weight: 600;">${cat.category}</span>
+                            <span style="color: var(--text-muted);">
+                                &#8377;<fmt:formatNumber value="${cat.amount}" type="number" minFractionDigits="2" maxFractionDigits="2"/>
+                                <strong style="color: var(--text-main); margin-left: 6px;">(${cat.percentage}%)</strong>
+                            </span>
+                        </div>
+                        <div style="width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+                            <div style="width: ${cat.percentage}%; height: 100%; border-radius: 999px; background: var(--accent, #dc2626); transition: width 0.5s ease;"></div>
+                        </div>
+                    </div>
+                </c:forEach>
+            </div>
+
+            <!-- Right: Contributions Paid by Member -->
+            <div class="glass-card" style="max-width: 100%; padding: 24px 26px;">
+                <span class="brand-badge">Top Payers</span>
+                <h2 style="margin-bottom: 16px;">Paid by Member</h2>
+
+                <c:forEach var="ms" items="${memberStats}">
+                    <div style="margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px;">
+                            <span style="display: flex; align-items: center; gap: 8px; font-weight: 600;">
+                                <span class="avatar-dot" style="width: 22px; height: 22px; font-size: 11px;">${fn:substring(ms.user.name, 0, 1)}</span>
+                                ${ms.user.name}
+                            </span>
+                            <span style="color: var(--text-muted);">
+                                &#8377;<fmt:formatNumber value="${ms.totalPaid}" type="number" minFractionDigits="2" maxFractionDigits="2"/>
+                                <strong style="color: var(--text-main); margin-left: 6px;">(${ms.percentage}%)</strong>
+                            </span>
+                        </div>
+                        <div style="width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+                            <div style="width: ${ms.percentage}%; height: 100%; border-radius: 999px; background: #22c55e; transition: width 0.5s ease;"></div>
+                        </div>
+                    </div>
+                </c:forEach>
+            </div>
+        </div>
+    </c:if>
 
     <div class="grid-layout">
         <!-- Left Column: Log New Expense -->
