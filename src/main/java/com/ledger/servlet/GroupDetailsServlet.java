@@ -11,8 +11,10 @@ import jakarta.servlet.http.HttpSession;
 
 import com.ledger.dao.ExpenseDAO;
 import com.ledger.dao.GroupDAO;
+import com.ledger.dao.SettlementDAO;
 import com.ledger.entity.Expense;
 import com.ledger.entity.ExpenseGroup;
+import com.ledger.entity.Settlement;
 import com.ledger.entity.User;
 import com.ledger.service.BalanceService;
 
@@ -21,6 +23,7 @@ public class GroupDetailsServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private final GroupDAO groupDAO = new GroupDAO();
     private final ExpenseDAO expenseDAO = new ExpenseDAO();
+    private final SettlementDAO settlementDAO = new SettlementDAO();
     private final BalanceService balanceService = new BalanceService();
 
     @Override
@@ -57,14 +60,16 @@ public class GroupDetailsServlet extends HttpServlet {
         }
 
         List<Expense> expenses = expenseDAO.getExpensesByGroupId(groupId);
+        List<Settlement> settlements = settlementDAO.getSettlementsByGroupId(groupId);
         List<BalanceService.Debt> debts = balanceService.calculateSimplifiedDebts(group, expenses);
         int rawObligations = balanceService.countRawObligations(expenses);
         int savedTransfers = Math.max(0, rawObligations - debts.size());
         List<BalanceService.CategoryStat> categoryStats = balanceService.calculateCategoryBreakdown(expenses);
         List<BalanceService.MemberSpendStat> memberStats = balanceService.calculateMemberContributions(group, expenses);
-        
+
         request.setAttribute("group", group);
         request.setAttribute("expenses", expenses);
+        request.setAttribute("settlements", settlements);
         request.setAttribute("debts", debts);
         request.setAttribute("savedTransfers", savedTransfers);
         request.setAttribute("categoryStats", categoryStats);

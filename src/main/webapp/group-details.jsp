@@ -349,7 +349,55 @@
         </div>
     </div>
 </div>
+<!-- Settlement History / Audit Log -->
+    <div class="glass-card" style="max-width: 100%; margin-top: 28px; padding: 26px 28px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <div>
+                <span class="brand-badge">Audit Trail</span>
+                <h2 style="margin-bottom: 0;">Settlement History</h2>
+            </div>
+            <span style="font-size: 13px; color: var(--text-muted);">
+                ${fn:length(settlements)} ${fn:length(settlements) == 1 ? 'Payment Recorded' : 'Payments Recorded'}
+            </span>
+        </div>
 
+        <c:choose>
+            <c:when test="${empty settlements}">
+                <p class="subtitle" style="margin-bottom: 0;">No settlements recorded yet. Click <strong>Settle Up</strong> on any pending balance above to log a verified payment.</p>
+            </c:when>
+            <c:otherwise>
+                <div class="expense-list">
+                    <c:forEach var="st" items="${settlements}">
+                        <div class="settlement-row">
+                            <div class="settlement-flow" style="flex-wrap: wrap;">
+                                <span class="pill">
+                                    <span class="avatar-dot">${fn:substring(st.fromUser.name, 0, 1)}</span>
+                                    <strong>${st.fromUser.name}</strong>
+                                </span>
+                                <span class="flow-arrow">paid &rarr;</span>
+                                <span class="pill">
+                                    <span class="avatar-dot">${fn:substring(st.toUser.name, 0, 1)}</span>
+                                    <strong>${st.toUser.name}</strong>
+                                </span>
+                                <span style="font-size: 12px; color: var(--text-muted); margin-left: 6px;">
+                                    on ${fn:replace(fn:substring(st.settledAt, 0, 16), 'T', ' ')}
+                                </span>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span class="expense-cat-tag" style="background: rgba(34, 197, 94, 0.14); color: #22c55e; border-color: rgba(34, 197, 94, 0.3);">
+                                    &#10003; Cleared
+                                </span>
+                                <span class="settlement-amount" style="color: #22c55e;">
+                                    &#8377;<fmt:formatNumber value="${st.amount}" type="number" minFractionDigits="2" maxFractionDigits="2"/>
+                                </span>
+                            </div>
+                        </div>
+                    </c:forEach>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </div>
 <!-- Floating Glass Toasts -->
 <div class="toast-container" id="toastContainer">
     <c:if test="${param.msg == 'expense_added'}">

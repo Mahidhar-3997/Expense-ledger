@@ -12,9 +12,11 @@ import jakarta.servlet.http.HttpSession;
 
 import com.ledger.dao.ExpenseDAO;
 import com.ledger.dao.GroupDAO;
+import com.ledger.dao.SettlementDAO;
 import com.ledger.entity.Expense;
 import com.ledger.entity.ExpenseGroup;
 import com.ledger.entity.ExpenseSplit;
+import com.ledger.entity.Settlement;
 import com.ledger.entity.User;
 
 @WebServlet("/settle-up")
@@ -22,6 +24,7 @@ public class SettleUpServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private final GroupDAO groupDAO = new GroupDAO();
     private final ExpenseDAO expenseDAO = new ExpenseDAO();
+    private final SettlementDAO settlementDAO = new SettlementDAO();
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -49,15 +52,19 @@ public class SettleUpServlet extends HttpServlet {
                 .filter(m -> m.getId().equals(toUserId)).findFirst().orElse(null);
 
         if (fromUser != null && toUser != null) {
-            // Recording a settlement: fromUser pays 'amount', 100% assigned to toUser
-            Expense settlement = new Expense(
+            // 1. Record ledger offset so BalanceService reduces remaining debt
+            Expense ledgerOffset = new Expense(
                 "Settlement: " + fromUser.getName() + " \u2192 " + toUser.getName(),
                 amount,
                 fromUser,
                 group
             );
-            settlement.addSplit(new ExpenseSplit(toUser, amount));
-            expenseDAO.saveExpense(settlement);
+            ledgerOffset.addSplit(new ExpenseSplit(toUser, amount));
+            expenseDAO.saveExpense(ledgerOffset);
+
+            // 2. Record immutable audit trail entry in settlements table
+            Settlement auditRecord = new Settlement(group, fromUser, toUser, amount);
+            settlementDAO.saveSettlement(auditRecord);
         }
 
         response.sendRedirect(request.getContextPath() + "/group?id=" + groupId + "&msg=settled");
