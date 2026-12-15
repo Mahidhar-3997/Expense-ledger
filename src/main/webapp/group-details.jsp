@@ -73,13 +73,22 @@
             </div>
         </div>
 
-        <c:if test="${group.createdBy.id == sessionScope.loggedInUser.id}">
-            <form action="${pageContext.request.contextPath}/delete-group" method="post"
-                  onsubmit="return confirm('Delete this entire group and all its expenses?');">
-                <input type="hidden" name="groupId" value="${group.id}">
-                <button type="submit" class="btn-danger-outline">Delete Group</button>
-            </form>
-        </c:if>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <a href="${pageContext.request.contextPath}/export-ledger?id=${group.id}"
+               class="btn-sm"
+               style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                &#11015; Export CSV
+            </a>
+
+            <c:if test="${group.createdBy.id == sessionScope.loggedInUser.id}">
+                <form action="${pageContext.request.contextPath}/delete-group" method="post"
+                      style="margin: 0;"
+                      onsubmit="return confirm('Delete this entire group and all its expenses?');">
+                    <input type="hidden" name="groupId" value="${group.id}">
+                    <button type="submit" class="btn-danger-outline">Delete Group</button>
+                </form>
+            </c:if>
+        </div>
     </div>
 
     <!-- 3-Card Ledger Financial Summary Strip -->
@@ -350,7 +359,7 @@
     </div>
 </div>
 <!-- Settlement History / Audit Log -->
-    <div class="glass-card" style="max-width: 100%; margin-top: 28px; padding: 26px 28px;">
+    <div class="glass-card " style="max-width: 100%; margin-top: 28px; padding: 26px 28px;">
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
             <div>
                 <span class="brand-badge">Audit Trail</span>
