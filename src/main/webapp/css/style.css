@@ -860,3 +860,37 @@ body.auth-page .oauth-divider { margin: 10px 0; }
 @media (max-width: 860px) {
     .nav-links { display: none; }
 }
+
+/* =========================================================
+9. OTP Verification 6-Box Input
+   ========================================================= */
+.otp-inputs {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.otp-box {
+    width: 100%;
+    height: 52px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    border-radius: 10px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-main);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.otp-box:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(212, 21, 20, 0.22);
+}
+
+@media (max-width: 420px) {
+    .otp-inputs { gap: 6px; }
+    .otp-box { height: 46px; font-size: 19px; }
+}

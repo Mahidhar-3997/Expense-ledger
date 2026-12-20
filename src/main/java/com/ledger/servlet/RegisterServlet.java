@@ -1,18 +1,22 @@
 package com.ledger.servlet;
 
 import java.io.IOException;
+import java.security.SecureRandom;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import com.ledger.dao.UserDAO;
-import com.ledger.entity.User;
+import com.ledger.util.EmailUtil;
 
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private final UserDAO userDAO = new UserDAO();
 
     @Override
@@ -56,12 +60,27 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
-        User newUser = new User(name, email, password);
-        if (userDAO.saveUser(newUser)) {
-            response.sendRedirect(request.getContextPath() + "/login?registered=true");
-        } else {
-            request.setAttribute("error", "Registration failed. Please try again.");
+        // 4. Generate 6-digit OTP and store pending registration in session (5-minute expiry)
+        String otp = String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
+        long expiryTime = System.currentTimeMillis() + (5 * 60 * 1000L);
+
+        try {
+            EmailUtil.sendOtpEmail(email, name, otp);
+        } catch (MessagingException e) {
+            e.printStackTrace();
+            request.setAttribute("error",
+                "Could not send verification email. Please double-check your email address and try again.");
             request.getRequestDispatcher("/register.jsp").forward(request, response);
+            return;
         }
+
+        HttpSession session = request.getSession(true);
+        session.setAttribute("pendingName", name);
+        session.setAttribute("pendingEmail", email);
+        session.setAttribute("pendingPassword", password);
+        session.setAttribute("pendingOtp", otp);
+        session.setAttribute("pendingOtpExpiry", expiryTime);
+
+        response.sendRedirect(request.getContextPath() + "/verify-otp");
     }
 }
