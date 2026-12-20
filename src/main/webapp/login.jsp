@@ -51,6 +51,9 @@
                 <label>Password</label>
                 <input type="password" name="password" placeholder="Enter your password" required>
             </div>
+            <div style="text-align: right; margin: -6px 0 14px;">
+			    <a href="${pageContext.request.contextPath}/forgot-password" style="font-size: 13px; color: var(--accent);">Forgot password?</a>
+			</div>
             <button type="submit" class="btn-primary">Sign In</button>
         </form>
         <div class="oauth-divider"><span>OR</span></div>

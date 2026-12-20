@@ -22,10 +22,31 @@
     <a href="${pageContext.request.contextPath}/" class="nav-logo">Expense<span>Ledger</span></a>
     <div class="nav-right">
         <span>Hi, <strong>${sessionScope.loggedInUser.name}</strong></span>
-        <a href="${pageContext.request.contextPath}/logout" class="btn-logout">Logout</a>
-        <button type="button" id="themeToggleBtn" class="theme-dial-btn" title="Switch Theme" aria-label="Switch Theme">
-		    <span class="eclipse-core"></span>
-		</button>
+        <div class="user-menu-wrapper">
+    <button type="button" class="user-avatar-btn" id="userMenuBtn" aria-expanded="false">
+        <span class="user-avatar-circle">${sessionScope.loggedInUser.name.substring(0, 1)}</span>
+        <span>${sessionScope.loggedInUser.name}</span>
+    </button>
+
+    <div class="user-dropdown" id="userDropdown">
+        <div class="dropdown-header">
+            <div class="dropdown-name">${sessionScope.loggedInUser.name}</div>
+            <div class="dropdown-email">${sessionScope.loggedInUser.email}</div>
+        </div>
+        <a href="${pageContext.request.contextPath}/profile" class="dropdown-item">My Profile</a>
+        <a href="${pageContext.request.contextPath}/forgot-password" class="dropdown-item">Reset Password</a>
+        <div class="dropdown-divider"></div>
+        <a href="${pageContext.request.contextPath}/logout" class="dropdown-item">Logout</a>
+        <form action="${pageContext.request.contextPath}/delete-account" method="post"
+              onsubmit="return confirm('Are you sure you want to permanently delete your account? This cannot be undone.');">
+            <button type="submit" class="dropdown-item danger">Delete Account</button>
+        </form>
+    </div>
+</div>
+
+<button type="button" id="themeToggleBtn" class="theme-dial-btn" title="Switch Theme" aria-label="Switch Theme">
+    <span class="eclipse-core"></span>
+</button>
     </div>
 </nav>
 
@@ -184,6 +205,18 @@
             setTimeout(() => t.remove(), 400);
         });
     }, 3500);
+</script>
+<script>
+    const menuBtn = document.getElementById('userMenuBtn');
+    const dropdown = document.getElementById('userDropdown');
+    if (menuBtn && dropdown) {
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = dropdown.classList.toggle('open');
+            menuBtn.setAttribute('aria-expanded', isOpen);
+        });
+        document.addEventListener('click', () => dropdown.classList.remove('open'));
+    }
 </script>
 </body>
 </html>
