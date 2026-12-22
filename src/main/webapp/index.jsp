@@ -11,7 +11,7 @@
     <script>
         document.documentElement.setAttribute('data-theme', localStorage.getItem('el-theme') || 'dark');
     </script>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=4">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=7">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="${pageContext.request.contextPath}/js/motion.js"></script>
 </head>

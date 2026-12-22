@@ -5,24 +5,6 @@
 <c:if test="${empty sessionScope.loggedInUser}">
     <c:redirect url="/login"/>
 </c:if>
-<c:if test="${param.msg == 'expense_added'}">
-        <div class="toast">Expense added and split across selected shares.</div>
-    </c:if>
-    <c:if test="${param.msg == 'settled'}">
-        <div class="toast">Payment recorded and balance settled.</div>
-    </c:if>
-    <c:if test="${param.msg == 'expense_deleted'}">
-        <div class="toast">Expense removed from ledger.</div>
-    </c:if>
-    <c:if test="${param.error == 'split_mismatch'}">
-        <div class="toast toast-error">Exact member amounts must equal the total bill amount.</div>
-    </c:if>
-    <c:if test="${param.error == 'percent_mismatch'}">
-        <div class="toast toast-error">Member percentages must add up to exactly 100%.</div>
-    </c:if>
-    <c:if test="${not empty param.error and param.error != 'split_mismatch' and param.error != 'percent_mismatch'}">
-        <div class="toast toast-error">Please enter a valid title and positive amount.</div>
-    </c:if>
 <!DOCTYPE html>
 <html>
 <head>
@@ -42,30 +24,30 @@
         <span>Hi, <strong>${sessionScope.loggedInUser.name}</strong></span>
         <a href="${pageContext.request.contextPath}/dashboard" class="btn-logout">&larr; All Groups</a>
         <div class="user-menu-wrapper">
-    <button type="button" class="user-avatar-btn" id="userMenuBtn" aria-expanded="false">
-        <span class="user-avatar-circle">${sessionScope.loggedInUser.name.substring(0, 1)}</span>
-        <span>${sessionScope.loggedInUser.name}</span>
-    </button>
+            <button type="button" class="user-avatar-btn" id="userMenuBtn" aria-expanded="false">
+                <span class="user-avatar-circle">${sessionScope.loggedInUser.name.substring(0, 1)}</span>
+                <span>${sessionScope.loggedInUser.name}</span>
+            </button>
 
-    <div class="user-dropdown" id="userDropdown">
-        <div class="dropdown-header">
-            <div class="dropdown-name">${sessionScope.loggedInUser.name}</div>
-            <div class="dropdown-email">${sessionScope.loggedInUser.email}</div>
+            <div class="user-dropdown" id="userDropdown">
+                <div class="dropdown-header">
+                    <div class="dropdown-name">${sessionScope.loggedInUser.name}</div>
+                    <div class="dropdown-email">${sessionScope.loggedInUser.email}</div>
+                </div>
+                <a href="${pageContext.request.contextPath}/profile" class="dropdown-item">My Profile</a>
+                <a href="${pageContext.request.contextPath}/forgot-password" class="dropdown-item">Reset Password</a>
+                <div class="dropdown-divider"></div>
+                <a href="${pageContext.request.contextPath}/logout" class="dropdown-item">Logout</a>
+                <form action="${pageContext.request.contextPath}/delete-account" method="post"
+                      onsubmit="return confirm('Are you sure you want to permanently delete your account? This cannot be undone.');">
+                    <button type="submit" class="dropdown-item danger">Delete Account</button>
+                </form>
+            </div>
         </div>
-        <a href="${pageContext.request.contextPath}/profile" class="dropdown-item">My Profile</a>
-        <a href="${pageContext.request.contextPath}/forgot-password" class="dropdown-item">Reset Password</a>
-        <div class="dropdown-divider"></div>
-        <a href="${pageContext.request.contextPath}/logout" class="dropdown-item">Logout</a>
-        <form action="${pageContext.request.contextPath}/delete-account" method="post"
-              onsubmit="return confirm('Are you sure you want to permanently delete your account? This cannot be undone.');">
-            <button type="submit" class="dropdown-item danger">Delete Account</button>
-        </form>
-    </div>
-</div>
 
-<button type="button" id="themeToggleBtn" class="theme-dial-btn" title="Switch Theme" aria-label="Switch Theme">
-    <span class="eclipse-core"></span>
-</button>
+        <button type="button" id="themeToggleBtn" class="theme-dial-btn" title="Switch Theme" aria-label="Switch Theme">
+            <span class="eclipse-core"></span>
+        </button>
     </div>
 </nav>
 
@@ -185,6 +167,7 @@
             </c:otherwise>
         </c:choose>
     </div>
+
     <!-- Spending Analytics Strip (Category Breakdown + Member Contributions) -->
     <c:if test="${not empty expenses}">
         <div class="grid-layout" style="margin-bottom: 28px;">
@@ -237,11 +220,21 @@
 
     <div class="grid-layout">
         <!-- Left Column: Log New Expense -->
-
         <div class="glass-card" style="max-width: 100%; padding: 28px;">
             <span class="brand-badge">Split Bill</span>
             <h2>Add Expense</h2>
             <p class="subtitle" id="splitSubtitle">Split equally across all ${memberCount} members.</p>
+
+            <div style="margin-bottom: 14px; padding: 12px 14px; border: 1px dashed var(--surface-subtle-border); border-radius: 10px; background: var(--surface-subtle);">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                    <span style="font-size: 13px; color: var(--text-muted);">Have a bill or UPI screenshot? Auto-fill this form:</span>
+                    <label for="receiptInput" class="btn-secondary" style="padding: 8px 14px; font-size: 13px; cursor: pointer;">
+                        Scan Receipt
+                    </label>
+                    <input type="file" id="receiptInput" accept="image/*" capture="environment" style="display: none;">
+                </div>
+                <div id="scanStatus" style="font-size: 12.5px; margin-top: 8px; display: none;"></div>
+            </div>
 
             <form action="${pageContext.request.contextPath}/add-expense" method="post" id="addExpenseForm">
                 <input type="hidden" name="groupId" value="${group.id}">
@@ -249,12 +242,12 @@
 
                 <div class="form-group">
                     <label>Description</label>
-                    <input type="text" name="title" placeholder="e.g., Hotel Stay, Dinner, Cab" required>
+                    <input type="text" name="title" id="expenseTitleInput" placeholder="e.g., Hotel Stay, Dinner, Cab" required>
                 </div>
 
                 <div class="form-group">
                     <label>Amount (&#8377;)</label>
-                    <input type="number" name="amount" id="expenseTotalInput" step="0.01" min="0.01" placeholder="0.00" required>
+                    <input type="number" name="amount" id="expenseTotalInput" step="0.01" min="0.01" placeholder="0.00" oninput="recalcSplitStatus()" required>
                 </div>
 
                 <div class="form-group">
@@ -378,9 +371,9 @@
             </c:choose>
         </div>
     </div>
-</div>
-<!-- Settlement History / Audit Log -->
-    <div class="glass-card " style="max-width: 100%; margin-top: 28px; padding: 26px 28px;">
+
+    <!-- Settlement History / Audit Log -->
+    <div class="glass-card" style="max-width: 100%; margin-top: 28px; padding: 26px 28px;">
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
             <div>
                 <span class="brand-badge">Audit Trail</span>
@@ -428,10 +421,12 @@
             </c:otherwise>
         </c:choose>
     </div>
+</div>
+
 <!-- Floating Glass Toasts -->
 <div class="toast-container" id="toastContainer">
     <c:if test="${param.msg == 'expense_added'}">
-        <div class="toast">Expense added and split equally among members.</div>
+        <div class="toast">Expense added and split across selected shares.</div>
     </c:if>
     <c:if test="${param.msg == 'settled'}">
         <div class="toast">Payment recorded and balance settled.</div>
@@ -439,7 +434,13 @@
     <c:if test="${param.msg == 'expense_deleted'}">
         <div class="toast">Expense removed from ledger.</div>
     </c:if>
-    <c:if test="${not empty param.error}">
+    <c:if test="${param.error == 'split_mismatch'}">
+        <div class="toast toast-error">Exact member amounts must equal the total bill amount.</div>
+    </c:if>
+    <c:if test="${param.error == 'percent_mismatch'}">
+        <div class="toast toast-error">Member percentages must add up to exactly 100%.</div>
+    </c:if>
+    <c:if test="${not empty param.error and param.error != 'split_mismatch' and param.error != 'percent_mismatch'}">
         <div class="toast toast-error">Please enter a valid title and positive amount.</div>
     </c:if>
 </div>
@@ -460,6 +461,7 @@
 </footer>
 
 <script>
+    // Auto-dismiss toasts
     setTimeout(() => {
         document.querySelectorAll('.toast').forEach(t => {
             t.style.opacity = '0';
@@ -467,8 +469,8 @@
             setTimeout(() => t.remove(), 400);
         });
     }, 3500);
-</script>
-<script>
+
+    // Split mode switcher
     function setSplitMode(mode) {
         document.getElementById('splitTypeInput').value = mode;
         document.getElementById('exactSplitBox').style.display = (mode === 'EXACT') ? 'block' : 'none';
@@ -516,8 +518,8 @@
             badge.style.color = diff === 0 ? '#22c55e' : 'var(--accent)';
         }
     }
-</script>
-<script>
+
+    // User avatar dropdown
     const menuBtn = document.getElementById('userMenuBtn');
     const dropdown = document.getElementById('userDropdown');
     if (menuBtn && dropdown) {
@@ -527,6 +529,62 @@
             menuBtn.setAttribute('aria-expanded', isOpen);
         });
         document.addEventListener('click', () => dropdown.classList.remove('open'));
+    }
+
+    // Receipt scanner auto-fill (strictly scoped to #addExpenseForm)
+    const receiptInput = document.getElementById('receiptInput');
+    const scanStatus = document.getElementById('scanStatus');
+    const expenseTitleInput = document.getElementById('expenseTitleInput');
+    const expenseTotalInput = document.getElementById('expenseTotalInput');
+
+    if (receiptInput) {
+        receiptInput.addEventListener('change', async () => {
+            const file = receiptInput.files[0];
+            if (!file) return;
+
+            scanStatus.style.display = 'block';
+            scanStatus.style.color = 'var(--text-muted)';
+            scanStatus.textContent = 'Scanning receipt...';
+
+            const formData = new FormData();
+            formData.append('receipt', file);
+
+            try {
+                const res = await fetch('${pageContext.request.contextPath}/scan-receipt', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (!res.ok || data.error) {
+                    scanStatus.style.color = '#ef4444';
+                    scanStatus.textContent = data.error || 'Could not scan receipt.';
+                    return;
+                }
+
+                if (expenseTitleInput && data.title) {
+                    expenseTitleInput.value = data.title;
+                }
+
+                if (expenseTotalInput && data.amount != null) {
+                    const num = parseFloat(String(data.amount).replace(/[^\d.]/g, ''));
+                    if (!isNaN(num) && num > 0) {
+                        expenseTotalInput.value = num.toFixed(2);
+                        recalcSplitStatus();
+                    }
+                }
+
+                scanStatus.style.color = '#10B981';
+                scanStatus.textContent = data.paidBy
+                    ? 'Details extracted! Detected payer: ' + data.paidBy + '. Please review and save.'
+                    : 'Details extracted! Select who paid below, review, and save.';
+            } catch (err) {
+                scanStatus.style.color = '#ef4444';
+                scanStatus.textContent = 'Network error while scanning receipt.';
+            } finally {
+                receiptInput.value = '';
+            }
+        });
     }
 </script>
 </body>

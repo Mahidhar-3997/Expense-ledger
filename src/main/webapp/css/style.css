@@ -1,7 +1,7 @@
 @charset "UTF-8";
 
 /* =========================================================
-   1. Theme Tokens (Obsidian Dark Default & Alabaster Light)
+1. Theme Tokens (Obsidian Dark Default & Alabaster Light)
    ========================================================= */
 :root {
     --bg-primary: #080808;
@@ -37,19 +37,19 @@
     --bg-primary: #F6F6F7;
     --card-bg: #FFFFFF;
     --card-shadow: 0 6px 20px rgba(10, 10, 12, 0.06);
-    --nav-bg: rgba(255, 255, 255, 0.9);
+    --nav-bg: rgba(255, 255, 255, 0.96);
     --footer-bg: rgba(246, 246, 247, 0.92);
     --input-bg: #FFFFFF;
     --input-border: rgba(10, 10, 12, 0.2);
     --placeholder-color: #71717A;
     --surface-subtle: #F4F4F5;
-    --surface-subtle-border: rgba(10, 10, 12, 0.12);
+    --surface-subtle-border: rgba(10, 10, 12, 0.14);
     --empty-bg: rgba(255, 255, 255, 0.72);
     --toast-bg: rgba(255, 255, 255, 0.96);
 
-    --text-main: #0A0A0C;
-    --text-muted: #52525B;
-    --border-color: rgba(10, 10, 12, 0.11);
+    --text-main: #0F172A;
+    --text-muted: #475569;
+    --border-color: rgba(15, 23, 42, 0.12);
 
     --danger-bg: rgba(212, 21, 20, 0.08);
     --danger-text: #B91C1C;
@@ -61,7 +61,7 @@
 }
 
 /* =========================================================
-   2. Reset, Base & Keyframes
+2. Reset, Base & Keyframes
    ========================================================= */
 * {
     box-sizing: border-box;
@@ -129,7 +129,7 @@ h2 { font-size: 26px; margin-bottom: 6px; }
 ::view-transition-new(root) { z-index: 9999; }
 
 /* =========================================================
-   3. Navbar & Eclipse Theme Dial
+3. Navbar & Eclipse Theme Dial
    ========================================================= */
 .navbar {
     position: sticky;
@@ -145,6 +145,12 @@ h2 { font-size: 26px; margin-bottom: 6px; }
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     border-bottom: 1px solid var(--border-color);
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+}
+
+[data-theme="light"] .navbar {
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
 }
 
 .nav-logo {
@@ -202,7 +208,7 @@ h2 { font-size: 26px; margin-bottom: 6px; }
 }
 
 /* =========================================================
-   4. Buttons, Badges, Forms & Alerts
+4. Buttons, Badges, Forms & Alerts
    ========================================================= */
 .brand-badge,
 .badge {
@@ -385,7 +391,7 @@ h2 { font-size: 26px; margin-bottom: 6px; }
 .alert-success { background: var(--success-bg); color: var(--success-text); border: 1px solid var(--border-color); }
 
 /* =========================================================
-   5. Cards, Auth Layout & Landing Page
+5. Cards, Auth Layout & Landing Page
    ========================================================= */
 .glass-card,
 .kpi-card,
@@ -512,7 +518,7 @@ body.auth-page .oauth-divider { margin: 10px 0; }
 }
 
 /* =========================================================
-   6. Dashboard, KPIs, Groups & Ledger Feed
+6. Dashboard, KPIs, Groups & Ledger Feed
    ========================================================= */
 .dashboard-container {
     width: 100%;
@@ -720,7 +726,7 @@ body.auth-page .oauth-divider { margin: 10px 0; }
 .empty-state-card h3 { font-size: 18px; margin-bottom: 6px; color: var(--text-main); }
 
 /* =========================================================
-   7. Floating Toasts, Footer & Responsive Rules
+7. Floating Toasts, Footer & Responsive Rules
    ========================================================= */
 .toast-container {
     position: fixed;
@@ -814,6 +820,14 @@ body.auth-page .oauth-divider { margin: 10px 0; }
     color: var(--text-main);
 }
 
+[data-theme="light"] .nav-link {
+    color: #334155;
+}
+[data-theme="light"] .nav-link:hover,
+[data-theme="light"] .nav-link.active {
+    color: #0F172A;
+}
+
 .nav-icon-link {
     display: inline-flex;
     align-items: center;
@@ -894,6 +908,7 @@ body.auth-page .oauth-divider { margin: 10px 0; }
     .otp-inputs { gap: 6px; }
     .otp-box { height: 46px; font-size: 19px; }
 }
+
 /* =========================================================
 10. Navbar User Avatar Dropdown & Account Menu
    ========================================================= */
