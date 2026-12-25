@@ -38,6 +38,7 @@ public class ProfileServlet extends HttpServlet {
 
         User currentUser = (User) session.getAttribute("loggedInUser");
         String newName = request.getParameter("name");
+        String upiId = request.getParameter("upiId");
 
         if (newName == null || newName.trim().isEmpty()) {
             request.setAttribute("error", "Display name cannot be empty.");
@@ -46,8 +47,11 @@ public class ProfileServlet extends HttpServlet {
         }
 
         newName = newName.trim();
-        if (userDAO.updateName(currentUser.getId(), newName)) {
+        String cleanUpi = (upiId == null || upiId.trim().isEmpty()) ? null : upiId.trim();
+
+        if (userDAO.updateProfile(currentUser.getId(), newName, cleanUpi)) {
             currentUser.setName(newName);
+            currentUser.setUpiId(cleanUpi);
             session.setAttribute("loggedInUser", currentUser);
             request.setAttribute("success", "Profile updated successfully.");
         } else {

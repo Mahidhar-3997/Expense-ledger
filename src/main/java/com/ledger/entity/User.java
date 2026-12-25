@@ -3,7 +3,7 @@ package com.ledger.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "users") // "user" is a reserved keyword in PostgreSQL, so always name the table "users"
+@Table(name = "users")
 public class User {
 
     @Id
@@ -18,23 +18,25 @@ public class User {
 
     @Column(nullable = true)
     private String password;
-    
+
     @Column(name = "auth_provider", nullable = false)
     private String authProvider = "LOCAL";
 
     @Column(name = "google_id", unique = true)
     private String googleId;
 
-    // 1. Mandatory No-Arg Constructor (Hibernate uses reflection to instantiate objects)
+    @Column(name = "upi_id", length = 100)
+    private String upiId;
+
     public User() {
     }
 
-    // 2. Parameterized Constructor for creating new users easily
     public User(String name, String email, String password) {
         this.name = name;
         this.email = email;
         this.password = password;
     }
+
     public User(String name, String email, String googleId, String authProvider) {
         this.name = name;
         this.email = email;
@@ -42,23 +44,6 @@ public class User {
         this.authProvider = authProvider;
     }
 
-    public String getGoogleId() {
-		return googleId;
-	}
-
-	public void setGoogleId(String googleId) {
-		this.googleId = googleId;
-	}
-
-	public String getAuthProvider() {
-		return authProvider;
-	}
-
-	public void setAuthProvider(String authProvider) {
-		this.authProvider = authProvider;
-	}
-
-	// 3. Getters and Setters (Generate in Eclipse: Right-click > Source > Generate Getters and Setters)
     public Long getId() {
         return id;
     }
@@ -89,5 +74,29 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getAuthProvider() {
+        return authProvider;
+    }
+
+    public void setAuthProvider(String authProvider) {
+        this.authProvider = authProvider;
+    }
+
+    public String getGoogleId() {
+        return googleId;
+    }
+
+    public void setGoogleId(String googleId) {
+        this.googleId = googleId;
+    }
+
+    public String getUpiId() {
+        return upiId;
+    }
+
+    public void setUpiId(String upiId) {
+        this.upiId = upiId;
     }
 }

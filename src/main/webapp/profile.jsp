@@ -30,7 +30,7 @@
     <div class="glass-card">
         <span class="brand-badge">Account Settings</span>
         <h2>My Profile</h2>
-        <p class="subtitle">Manage your display name, password, and account preferences.</p>
+        <p class="subtitle">Manage your display name, UPI ID, and account preferences.</p>
 
         <c:if test="${not empty success}">
             <div class="alert alert-success">${success}</div>
@@ -43,6 +43,12 @@
             <div class="form-group">
                 <label for="name">Display Name</label>
                 <input type="text" id="name" name="name" value="${sessionScope.loggedInUser.name}" required>
+            </div>
+            <div class="form-group">
+                <label for="upiId">UPI ID (Optional — for receiving settlements)</label>
+                <input type="text" id="upiId" name="upiId"
+                       value="${sessionScope.loggedInUser.upiId}"
+                       placeholder="e.g., mahidhar@okhdfcbank">
             </div>
             <div class="form-group">
                 <label>Email Address</label>

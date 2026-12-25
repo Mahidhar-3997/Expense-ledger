@@ -40,6 +40,7 @@ public class UserDAO {
             return query.uniqueResult();
         }
     }
+
     public User findOrCreateGoogleUser(String email, String name, String googleId) {
         Session session = HibernateUtil.getSessionFactory().openSession();
         Transaction tx = null;
@@ -75,6 +76,7 @@ public class UserDAO {
             }
         }
     }
+
     public boolean updateName(Long userId, String newName) {
         Transaction tx = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
@@ -82,6 +84,24 @@ public class UserDAO {
             User user = session.get(User.class, userId);
             if (user == null) return false;
             user.setName(newName);
+            session.merge(user);
+            tx.commit();
+            return true;
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean updateProfile(Long userId, String newName, String upiId) {
+        Transaction tx = null;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            tx = session.beginTransaction();
+            User user = session.get(User.class, userId);
+            if (user == null) return false;
+            user.setName(newName);
+            user.setUpiId((upiId == null || upiId.isBlank()) ? null : upiId.trim());
             session.merge(user);
             tx.commit();
             return true;
@@ -116,7 +136,6 @@ public class UserDAO {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             tx = session.beginTransaction();
 
-            // Remove references from child tables before deleting the user row
             session.createNativeMutationQuery("DELETE FROM group_members WHERE user_id = :uid")
                     .setParameter("uid", userId).executeUpdate();
 

@@ -33,4 +33,23 @@ public class SettlementDAO {
             return query.list();
         }
     }
+
+    public boolean confirmSettlement(Long settlementId, Long receiverUserId) {
+        Transaction tx = null;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            tx = session.beginTransaction();
+            Settlement settlement = session.get(Settlement.class, settlementId);
+            if (settlement == null || !settlement.getToUser().getId().equals(receiverUserId)) {
+                return false;
+            }
+            settlement.setStatus("VERIFIED");
+            session.merge(settlement);
+            tx.commit();
+            return true;
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            e.printStackTrace();
+            return false;
+        }
+    }
 }

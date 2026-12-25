@@ -15,7 +15,54 @@
     </script>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="${pageContext.request.contextPath}/js/motion.js"></script>
+    <style>
+        .settle-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .settle-modal-backdrop.open {
+            display: flex;
+        }
+        .settle-modal-card {
+            width: 100%;
+            max-width: 440px;
+            max-height: 92vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: transparent;
+            border: 1px solid var(--surface-subtle-border, rgba(255,255,255,0.14));
+            color: var(--text-main, #fff);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        #upiQrContainer {
+            display: flex;
+            justify-content: center;
+            padding: 14px;
+            background: #ffffff;
+            border-radius: 12px;
+            margin: 12px auto;
+            width: fit-content;
+        }
+    </style>
 </head>
 <body>
 <nav class="navbar">
@@ -153,13 +200,16 @@
                                 <span class="settlement-amount">
                                     &#8377;<fmt:formatNumber value="${d.amount}" type="number" minFractionDigits="2" maxFractionDigits="2"/>
                                 </span>
-                                <form action="${pageContext.request.contextPath}/settle-up" method="post" style="margin: 0;">
-                                    <input type="hidden" name="groupId" value="${group.id}">
-                                    <input type="hidden" name="fromUserId" value="${d.fromUser.id}">
-                                    <input type="hidden" name="toUserId" value="${d.toUser.id}">
-                                    <input type="hidden" name="amount" value="${d.amount}">
-                                    <button type="submit" class="btn-settle">Settle Up</button>
-                                </form>
+                                <button type="button"
+                                        class="btn-settle"
+                                        data-from-id="${d.fromUser.id}"
+                                        data-to-id="${d.toUser.id}"
+                                        data-to-name="${fn:escapeXml(d.toUser.name)}"
+                                        data-to-upi="${fn:escapeXml(d.toUser.upiId)}"
+                                        data-amount="${d.amount}"
+                                        onclick="openSettleModal(this)">
+                                    Settle Up
+                                </button>
                             </div>
                         </div>
                     </c:forEach>
@@ -391,7 +441,7 @@
             <c:otherwise>
                 <div class="expense-list">
                     <c:forEach var="st" items="${settlements}">
-                        <div class="settlement-row">
+                        <div class="settlement-row" style="flex-wrap: wrap; gap: 12px;">
                             <div class="settlement-flow" style="flex-wrap: wrap;">
                                 <span class="pill">
                                     <span class="avatar-dot">${fn:substring(st.fromUser.name, 0, 1)}</span>
@@ -405,13 +455,44 @@
                                 <span style="font-size: 12px; color: var(--text-muted); margin-left: 6px;">
                                     on ${fn:replace(fn:substring(st.settledAt, 0, 16), 'T', ' ')}
                                 </span>
+                                <c:if test="${not empty st.upiRefId}">
+                                    <span style="font-size: 12px; color: var(--text-muted); margin-left: 6px;">
+                                        UTR: <strong>${st.upiRefId}</strong>
+                                    </span>
+                                </c:if>
                             </div>
 
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <span class="expense-cat-tag" style="background: rgba(34, 197, 94, 0.14); color: #22c55e; border-color: rgba(34, 197, 94, 0.3);">
-                                    &#10003; Cleared
-                                </span>
-                                <span class="settlement-amount" style="color: #22c55e;">
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <c:if test="${not empty st.proofPath}">
+                                    <a href="${pageContext.request.contextPath}/${st.proofPath}" target="_blank" rel="noopener"
+                                       class="btn-logout" style="padding: 5px 10px; font-size: 12px; text-decoration: none;">
+                                        View Proof
+                                    </a>
+                                </c:if>
+
+                                <c:choose>
+                                    <c:when test="${st.status == 'VERIFIED'}">
+                                        <span class="expense-cat-tag" style="background: rgba(34, 197, 94, 0.14); color: #22c55e; border-color: rgba(34, 197, 94, 0.3);">
+                                            &#10003; Verified
+                                        </span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="expense-cat-tag" style="background: rgba(245, 158, 11, 0.14); color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">
+                                            Pending Confirmation
+                                        </span>
+                                        <c:if test="${st.toUser.id == sessionScope.loggedInUser.id}">
+                                            <form action="${pageContext.request.contextPath}/confirm-settlement" method="post" style="margin: 0;">
+                                                <input type="hidden" name="groupId" value="${group.id}">
+                                                <input type="hidden" name="settlementId" value="${st.id}">
+                                                <button type="submit" class="btn-sm" style="background: #16a34a; border-color: #16a34a; color: #fff; font-size: 12px; padding: 5px 10px;">
+                                                    Confirm Received
+                                                </button>
+                                            </form>
+                                        </c:if>
+                                    </c:otherwise>
+                                </c:choose>
+
+                                <span class="settlement-amount" style="color: ${st.status == 'VERIFIED' ? '#22c55e' : 'var(--text-main)'};">
                                     &#8377;<fmt:formatNumber value="${st.amount}" type="number" minFractionDigits="2" maxFractionDigits="2"/>
                                 </span>
                             </div>
@@ -423,13 +504,74 @@
     </div>
 </div>
 
+<!-- Settle Up UPI + Proof Modal -->
+<div class="settle-modal-backdrop" id="settleModal">
+    <div class="glass-card settle-modal-card" style="padding: 26px 28px;">
+        <button type="button" class="modal-close-btn" onclick="closeSettleModal()" aria-label="Close">&times;</button>
+        <span class="brand-badge">UPI Settlement</span>
+        <h2 style="margin-bottom: 4px;">Pay <span id="modalReceiverName">Receiver</span></h2>
+        <p class="subtitle" style="margin-bottom: 12px;">
+            Amount to pay: <strong id="modalAmountDisplay" style="color: var(--accent, #ef4444);">&#8377;0.00</strong>
+        </p>
+
+        <!-- Shown when receiver has a UPI ID -->
+        <div id="upiDetailsSection" style="display: none; text-align: center; margin-bottom: 16px;">
+            <div id="upiQrContainer"></div>
+
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+                <span style="font-size: 13px; color: var(--text-muted);">UPI ID:</span>
+                <strong id="modalUpiIdText" style="font-size: 13.5px;"></strong>
+                <button type="button" class="btn-logout" style="padding: 4px 10px; font-size: 11.5px;" onclick="copyUpiId()" id="copyUpiBtn">
+                    Copy
+                </button>
+            </div>
+
+            <a id="upiDeepLinkBtn" href="#" class="btn-primary" style="display: inline-block; width: 100%; text-align: center; text-decoration: none; margin-bottom: 6px;">
+                Pay via UPI App
+            </a>
+            <p style="font-size: 11.5px; color: var(--text-muted); margin: 0;">
+                Scan the QR on desktop, or tap above on mobile (GPay / PhonePe / Paytm).
+            </p>
+        </div>
+
+        <!-- Fallback when receiver has no UPI ID saved -->
+        <div id="noUpiSection" style="display: none; padding: 12px 14px; border-radius: 10px; border: 1px dashed var(--surface-subtle-border, rgba(255,255,255,0.2)); margin-bottom: 16px; font-size: 13px; color: var(--text-muted);">
+            This member hasn't added a UPI ID in <strong>My Profile</strong> yet. Pay via cash or bank transfer, then upload proof below.
+        </div>
+
+        <form action="${pageContext.request.contextPath}/settle-up" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="groupId" value="${group.id}">
+            <input type="hidden" name="fromUserId" id="modalFromUserId">
+            <input type="hidden" name="toUserId" id="modalToUserId">
+            <input type="hidden" name="amount" id="modalAmountInput">
+
+            <div class="form-group">
+                <label for="upiRefId">UPI Reference ID / UTR (Optional)</label>
+                <input type="text" id="upiRefId" name="upiRefId" placeholder="e.g., 432156789012">
+            </div>
+
+            <div class="form-group">
+                <label for="proofImage">Upload Payment Screenshot (Optional Proof)</label>
+                <input type="file" id="proofImage" name="proofImage" accept="image/*">
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; text-align: center; background: #16a34a;">
+                I Have Paid — Submit Settlement
+            </button>
+        </form>
+    </div>
+</div>
+
 <!-- Floating Glass Toasts -->
 <div class="toast-container" id="toastContainer">
     <c:if test="${param.msg == 'expense_added'}">
         <div class="toast">Expense added and split across selected shares.</div>
     </c:if>
     <c:if test="${param.msg == 'settled'}">
-        <div class="toast">Payment recorded and balance settled.</div>
+        <div class="toast">Settlement submitted! Waiting for receiver confirmation.</div>
+    </c:if>
+    <c:if test="${param.msg == 'confirmed'}">
+        <div class="toast">Payment marked as verified.</div>
     </c:if>
     <c:if test="${param.msg == 'expense_deleted'}">
         <div class="toast">Expense removed from ledger.</div>
@@ -469,6 +611,75 @@
             setTimeout(() => t.remove(), 400);
         });
     }, 3500);
+
+    // Settle Up UPI + QR Modal
+    function openSettleModal(btn) {
+        const fromId = btn.dataset.fromId;
+        const toId = btn.dataset.toId;
+        const toName = btn.dataset.toName || 'Member';
+        const toUpi = (btn.dataset.toUpi || '').trim();
+        const amount = parseFloat(btn.dataset.amount || '0').toFixed(2);
+
+        document.getElementById('modalFromUserId').value = fromId;
+        document.getElementById('modalToUserId').value = toId;
+        document.getElementById('modalAmountInput').value = amount;
+        document.getElementById('modalReceiverName').textContent = toName;
+        document.getElementById('modalAmountDisplay').textContent = '₹' + amount;
+        document.getElementById('upiRefId').value = '';
+        document.getElementById('proofImage').value = '';
+
+        const upiSection = document.getElementById('upiDetailsSection');
+        const noUpiSection = document.getElementById('noUpiSection');
+        const qrContainer = document.getElementById('upiQrContainer');
+        qrContainer.innerHTML = '';
+
+        if (toUpi) {
+            const note = 'ExpenseLedger Settlement';
+            const upiUri = 'upi://pay?pa=' + encodeURIComponent(toUpi)
+                + '&pn=' + encodeURIComponent(toName)
+                + '&am=' + encodeURIComponent(amount)
+                + '&cu=INR'
+                + '&tn=' + encodeURIComponent(note);
+
+            document.getElementById('modalUpiIdText').textContent = toUpi;
+            document.getElementById('upiDeepLinkBtn').href = upiUri;
+
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrContainer, {
+                    text: upiUri,
+                    width: 180,
+                    height: 180
+                });
+            }
+
+            upiSection.style.display = 'block';
+            noUpiSection.style.display = 'none';
+        } else {
+            upiSection.style.display = 'none';
+            noUpiSection.style.display = 'block';
+        }
+
+        document.getElementById('settleModal').classList.add('open');
+    }
+
+    function closeSettleModal() {
+        document.getElementById('settleModal').classList.remove('open');
+    }
+
+    function copyUpiId() {
+        const upi = document.getElementById('modalUpiIdText').textContent;
+        if (!upi) return;
+        navigator.clipboard.writeText(upi).then(() => {
+            const btn = document.getElementById('copyUpiBtn');
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+        });
+    }
+
+    // Close modal when clicking outside the card
+    document.getElementById('settleModal').addEventListener('click', (e) => {
+        if (e.target.id === 'settleModal') closeSettleModal();
+    });
 
     // Split mode switcher
     function setSplitMode(mode) {
